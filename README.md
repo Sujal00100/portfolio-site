@@ -2,7 +2,7 @@
 
 My personal space on the web to share what I’m building, what I’m learning, and the experiences along the way. I’m a Computer Science & Engineering student at NIT Hamirpur, interested in web development, AI-powered tools, and problem solving.
 
-The site uses a warm paper-inspired palette, editorial typography, bold outlines, and playful project interactions. A continuous scrolling layout connects my work, experience, and a small game for visitors to try.
+The site uses a dark palette with mint and violet accents, soft gradients, rounded surfaces, and interactive project previews. A continuous scrolling layout connects my work, experience, and a small game for visitors to try.
 
 ## Tech stack
 
@@ -21,9 +21,9 @@ The site runs entirely in the browser. It does not require a backend, database, 
 ## Features
 
 - **Single-page navigation** with a sticky navbar, smooth scrolling, active section highlighting, and direct section links.
-- **Interactive project deck** in the hero, with click-to-shuffle cards, previous/next controls, keyboard navigation, and optional automatic cycling with a pause button.
+- **Interactive project deck** in the hero that fans open on hover or keyboard focus. Each card links directly to its project. On mobile, the deck becomes a swipeable row of tappable cards.
 - **About and experience sections** with my portrait, education, toolkit, internship, and leadership experience.
-- **Stacking project gallery** with large colored cards that layer while scrolling on desktop, category filters, hover effects, and repository and live-demo links. Mobile displays the cards in a readable sequence.
+- **Stacking project gallery** with rounded cards that layer while scrolling on desktop, category filters, hover effects, and repository and live-demo links. Mobile displays the cards in a readable sequence.
 - **Red-or-black roulette** with an animated wheel, session win counter, and confetti on a winning spin. Just for fun, with no monetary stakes.
 - **Contact options** with an email link, copy-email button, GitHub, and LinkedIn.
 - **Downloadable resume** available directly from the home section.
@@ -32,7 +32,7 @@ The site runs entirely in the browser. It does not require a backend, database, 
 
 ## How the interactions work
 
-CSS transforms and keyframes animate the project deck and roulette wheel. React state controls deck order and autoplay, which pauses during hover or keyboard focus. CSS sticky positioning layers the desktop project cards as the page scrolls. Intersection Observer reveals sections as they enter the viewport. Scroll events update the active navigation link and page progress indicator through `requestAnimationFrame`. Reduced-motion preferences disable automatic deck cycling and stacking effects.
+CSS transforms open the project deck into a fan on hover and keyboard focus. Individual cards lift when selected and link to their matching project section. On mobile, CSS scroll snapping supports swiping through the cards. CSS sticky positioning layers the desktop project cards as the page scrolls. Intersection Observer reveals sections as they enter the viewport. Scroll events update the active navigation link and page progress indicator through `requestAnimationFrame`. Reduced-motion preferences remove animation transitions and stacking effects while keeping all project links available.
 
 The roulette game uses the browser’s random-number API to select a wheel segment. The Clipboard API powers the copy-email button. These interactions use native browser APIs without an additional animation or game library.
 
@@ -80,7 +80,7 @@ portfolio-site/
 │   ├── main.tsx          # Components, content, and interactions
 │   ├── style.css         # Base styles and shared components
 │   ├── scroll.css        # Scrolling layout and motion foundations
-│   └── artistic.css      # Paper palette, project deck, and stacking cards
+│   └── artistic.css      # Dark theme, fan deck, and rounded project cards
 ├── index.html            # Page metadata and application entry
 ├── netlify.toml          # Static deployment configuration
 ├── package.json
