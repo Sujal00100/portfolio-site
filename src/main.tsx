@@ -59,13 +59,33 @@ function ProjectArt({type}: {type:string}) {
  return <div className={`project-art ${type}`} aria-hidden="true">{type==='bracket' ? <div className="bracket-art"><div><span>TEAM ALPHA <b>2</b></span><span>TEAM NOVA <b>1</b></span></div><em>→</em><div><span className="winner">ALPHA ↗</span></div></div> : type==='dsa' ? <div className="dsa-art"><div className="progress-ring">90<small>DAY ROADMAP</small></div><div><span>✓ Two Sum</span><span>✓ Valid Parentheses</span><span>○ Merge Intervals</span></div></div> : type==='prep' ? <div className="prep-art"><span>prepwise<span className="mint">_</span></span><div className="wave">▂ ▅ ▃ █ ▅ ▂ ▆ █ ▃ ▅ ▂</div><small>Your next chapter starts here.</small></div> : <div className="prompt-art"><div><span className="mint">✦</span> {type==='extension'?'PromptForge / extension':'PromptForge'}<span className="art-dots">•••</span></div><p>{type==='extension'?'Your prompt, with more clarity.':'Good ideas deserve better prompts.'}</p><div className="fake-input">{type==='extension'?'Original → Optimized':'Describe what you want to create…'} <span>↗</span></div><small>✧ {type==='extension'?'COMPARE · REFINE · REPLACE':'OPTIMIZE · COMPARE · SAVE'}</small></div>}</div>;
 }
 
-function ProjectDeck({onExplore}: {onExplore:()=>void}) {
+function ProjectPreview({project,onClose}: {project:typeof projects[number];onClose:()=>void}) {
+ const dialog=useRef<HTMLDialogElement>(null);
+ useEffect(()=>{const node=dialog.current!;const previous=document.activeElement as HTMLElement|null;const overflow=document.body.style.overflow;node.showModal();document.body.style.overflow='hidden';return()=>{node.close();document.body.style.overflow=overflow;previous?.focus({preventScroll:true});};},[]);
+ return <dialog ref={dialog} className={`project-preview paper-${project.visual}`} aria-labelledby="preview-title" onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)onClose();}}}>
+ <button className="preview-close" onClick={onClose} aria-label="Close project preview" autoFocus>×</button>
+ <div className="preview-visual"><ProjectArt type={project.visual}/></div>
+ <div className="preview-content"><div className="project-kicker">{project.label}<span>PROJECT / {project.id}</span></div><h2 id="preview-title">{project.name}</h2><p>{project.description}</p><div className="tags">{project.tags.map(t=><span key={t}>{t}</span>)}</div><div className="project-links">{project.live&&<a className="project-demo" href={project.live} target="_blank" rel="noreferrer">Live demo <Icon name="arrow"/></a>}{project.repo&&<a href={`${github}/${project.repo}`} target="_blank" rel="noreferrer">Source code <Icon name="github"/></a>}{!project.repo&&<span className="progress-badge">In development · link coming later</span>}</div><span className="preview-footnote">Press Esc or click outside to close</span></div>
+ </dialog>;
+}
+
+function ProjectDeck() {
+ const [selected,setSelected]=useState(0);
+ const [shuffling,setShuffling]=useState(false);
+ const [open,setOpen]=useState(false);
+ const busy=useRef(false);
+ const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+ useEffect(()=>()=>clearTimeout(timer.current),[]);
+ function shuffle(direction=1){if(busy.current)return;busy.current=true;setShuffling(true);timer.current=setTimeout(()=>{setSelected(i=>(i+direction+projects.length)%projects.length);setShuffling(false);busy.current=false;},window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:380);}
+ const current=projects[selected];
  return <div className="project-deck entrance">
  <div className="deck-heading"><span><i className="live-dot"/> SELECTED WORK</span><span>05 PROJECTS</span></div>
- <div className="deck-stage" aria-label="Explore my projects">
- {projects.map((p,i)=><a key={p.id} href={`#project-${p.id}`} onClick={onExplore} className={`deck-card paper-${p.visual}`} style={{'--slot':i,'--closed-angle':`${[0,-6,6,-10,10][i]}deg`,'--fan-x':`${(i-2)*55}px`,'--fan-y':`${Math.abs(i-2)*20}px`,'--fan-angle':`${(i-2)*8.5}deg`,'--layer':5-i} as React.CSSProperties} aria-label={`View ${p.name} in projects`}><span className="deck-card-meta">0{i+1}<span>{p.kind}</span></span><ProjectArt type={p.visual}/><span className="deck-card-name">{p.name}</span><span className="deck-card-tag">{p.label}</span><span className="deck-card-corner">↗</span></a>)}
- </div>
- <p className="deck-hint"><span className="desktop-hint">Hover to unfold · Click a card to explore</span><span className="touch-hint">Swipe to explore · Tap a card to open</span><span>↗</span></p>
+ <button type="button" className={`deck-stage shuffle-stage ${shuffling?'deck-shuffling':''}`} aria-label={`Shuffle to next project. Selected ${current.name}`} onClick={()=>shuffle()} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();shuffle(e.key==='ArrowLeft'?-1:1);}}}>
+ {projects.map((p,i)=>{const slot=(i-selected+projects.length)%projects.length;return <span key={p.id} className={`deck-card paper-${p.visual} ${slot===0?'is-front':''}`} style={{'--slot':slot,'--closed-angle':`${[0,-6,6,-10,10][slot]}deg`,'--fan-x':`${(slot-2)*55}px`,'--fan-y':`${Math.abs(slot-2)*20}px`,'--fan-angle':`${(slot-2)*8.5}deg`,'--layer':5-slot} as React.CSSProperties} aria-hidden="true"><span className="deck-card-meta">{p.id}<span>{p.kind}</span></span><ProjectArt type={p.visual}/><span className="deck-card-name">{p.name}</span><span className="deck-card-tag">{p.label}</span><span className="deck-card-corner">↻</span></span>})}
+ </button>
+ <div className="deck-selection"><div aria-live="polite" aria-atomic="true"><span>{String(selected+1).padStart(2,'0')} / 05</span><strong>{current.name}</strong></div><button className="primary deck-open" disabled={shuffling} onClick={()=>setOpen(true)}>Open project <Icon name="arrow"/></button></div>
+ <div className="deck-navigation"><button onClick={()=>shuffle(-1)} aria-label="Previous project">←</button><p><span className="desktop-hint">Hover to unfold · Click to shuffle</span><span className="touch-hint">Tap the deck to shuffle</span></p><button onClick={()=>shuffle()} aria-label="Next project">→</button></div>
+ {open&&<ProjectPreview project={current} onClose={()=>setOpen(false)}/>}
  </div>;
 }
 
@@ -103,7 +123,7 @@ function App() {
  <section id="hello" className="home scroll-section" onPointerMove={e=>{if(e.pointerType==='mouse'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--px',`${(e.clientX-r.left)/r.width*100}%`);e.currentTarget.style.setProperty('--py',`${(e.clientY-r.top)/r.height*100}%`);}}}>
  <div className="hero-gridlines" aria-hidden="true"/><div className="home-overline"><span><i className="live-dot"/> WEB DEVELOPMENT / AI TOOLS</span><span>NIT HAMIRPUR / INDIA</span></div>
  <div className="hero-grid"><div className="hero-copy"><div className="eyebrow entrance">// hello, world. I’m</div><h1 className="entrance">Sujal<br/><span className="surname">Chouhan<span className="mint">.</span></span></h1><div className="role entrance">Computer Science &amp; Engineering Student</div><p className="build-line entrance">I turn curiosity into<br/><span key={word} className="rotating-word">{interests[word]}</span></p><p className="intro entrance">A developer in the making, building thoughtful<br className="desktop-break"/> experiences for the web and beyond.</p><div className="hero-actions entrance"><a className="primary" href="#projects">Explore my work <Icon name="arrow"/></a><a className="secondary" href="./Sujal-Chouhan-Resume.pdf" download>Download résumé <span>↓</span></a></div></div>
- <ProjectDeck onExplore={()=>{setFilter('All projects');setTimeout(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}),80);}}/></div>
+ <ProjectDeck/></div>
  <div className="home-bottom"><a href="#about-me" className="scroll-cue"><span>↓</span> SCROLL TO EXPLORE</a><div>React <b>·</b> TypeScript <b>·</b> Tailwind <b>·</b> Node.js</div><span className="hero-index">01 / THE INTRODUCTION</span></div>
  </section>
 

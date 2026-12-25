@@ -21,7 +21,7 @@ The site runs entirely in the browser. It does not require a backend, database, 
 ## Features
 
 - **Single-page navigation** with a sticky navbar, smooth scrolling, active section highlighting, and direct section links.
-- **Interactive project deck** in the hero that fans open on hover or keyboard focus. Each card links directly to its project. On mobile, the deck becomes a swipeable row of tappable cards.
+- **Interactive project deck** in the hero that fans open on hover or keyboard focus. Clicking or tapping shuffles through projects one at a time. The selected project opens in a floating preview with its description, technologies, and available demo and source links.
 - **About and experience sections** with my portrait, education, toolkit, internship, and leadership experience.
 - **Stacking project gallery** with rounded cards that layer while scrolling on desktop, category filters, hover effects, and repository and live-demo links. Mobile displays the cards in a readable sequence.
 - **Red-or-black roulette** with an animated wheel, session win counter, and confetti on a winning spin. Just for fun, with no monetary stakes.
@@ -32,7 +32,7 @@ The site runs entirely in the browser. It does not require a backend, database, 
 
 ## How the interactions work
 
-CSS transforms open the project deck into a fan on hover and keyboard focus. Individual cards lift when selected and link to their matching project section. On mobile, CSS scroll snapping supports swiping through the cards. CSS sticky positioning layers the desktop project cards as the page scrolls. Intersection Observer reveals sections as they enter the viewport. Scroll events update the active navigation link and page progress indicator through `requestAnimationFrame`. Reduced-motion preferences remove animation transitions and stacking effects while keeping all project links available.
+CSS transforms open the project deck into a fan on hover and keyboard focus. React state tracks the selected project, and CSS animates each shuffle. A native HTML dialog displays the selected project over a blurred backdrop, keeps keyboard focus inside, and closes through Escape, its close button, or a click outside. The same shuffle and preview controls work on touchscreens. CSS sticky positioning layers the desktop project cards as the page scrolls. Intersection Observer reveals sections as they enter the viewport. Scroll events update the active navigation link and page progress indicator through `requestAnimationFrame`. Reduced-motion preferences remove animation transitions and stacking effects while keeping all project links available.
 
 The roulette game uses the browser’s random-number API to select a wheel segment. The Clipboard API powers the copy-email button. These interactions use native browser APIs without an additional animation or game library.
 
