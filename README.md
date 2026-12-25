@@ -14,7 +14,8 @@ The site uses a dark palette with mint and violet accents, soft gradients, round
 | Tailwind CSS 4 | Styling integration through the Vite plugin |
 | Custom CSS | Layouts, responsive styles, gradients, and animations |
 | Inline SVG | Icons and small visual elements |
-| Netlify | Static hosting configuration |
+| GitHub Pages | Hosting with automatic GitHub Actions deployments |
+| Netlify | Alternative static hosting configuration |
 
 The site runs entirely in the browser. It does not require a backend, database, API keys, or environment variables.
 
@@ -90,6 +91,10 @@ portfolio-site/
 ```
 
 ## Deployment
+
+The portfolio is hosted at [sujal00100.github.io/portfolio-site](https://sujal00100.github.io/portfolio-site/). The workflow in `.github/workflows/deploy.yml` builds and deploys the site whenever changes are pushed to `main`. It uses Node.js 22 and builds with `/portfolio-site/` as the asset base path.
+
+### Netlify alternative
 
 Import the repository into Netlify. The included `netlify.toml` sets `npm run build` as the build command and `dist` as the publish directory.
 
